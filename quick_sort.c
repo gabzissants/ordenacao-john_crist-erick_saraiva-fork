@@ -1,4 +1,6 @@
 #include <stddef.h>
+#include <stdio.h>
+#include <time.h>
 
 typedef struct {
     unsigned long long comparacoes;
@@ -42,6 +44,7 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
                     break;
                 }
             }
+
             while (1) {
                 if (m) m->comparacoes++;
                 if (v[j] > pivo) {
@@ -74,4 +77,28 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
 void quick_sort(int *vetor, size_t n, Metricas *m) {
     if (!vetor || n < 2) return;
     quick_sort_rec(vetor, 0, n - 1, m);
+}
+
+int main(void) {
+    int vetor[] = {42, 17, 8, 99, 23, 4, 16, 15, 1, 73};
+    size_t n = sizeof(vetor) / sizeof(vetor[0]);
+    Metricas m = {0, 0, 0.0};
+
+    printf("Vetor original: ");
+    for (size_t i = 0; i < n; i++) printf("%d ", vetor[i]);
+    printf("\n");
+
+    clock_t inicio = clock();
+    quick_sort(vetor, n, &m);
+    clock_t fim = clock();
+    m.tempo_ms = ((double)(fim - inicio) / CLOCKS_PER_SEC) * 1000.0;
+
+    printf("Vetor ordenado: ");
+    for (size_t i = 0; i < n; i++) printf("%d ", vetor[i]);
+    printf("\n\n--- Metricas (Quick Sort) ---\n");
+    printf("Comparacoes:   %llu\n", m.comparacoes);
+    printf("Movimentacoes: %llu\n", m.movimentacoes);
+    printf("Tempo (ms):    %.4f\n", m.tempo_ms);
+
+    return 0;
 }
